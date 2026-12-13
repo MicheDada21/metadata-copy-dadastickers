@@ -66,10 +66,16 @@ function checkChain(where: string, chain: ChainLink[]) {
   if (chain.length === 1) warnings.push(`${where}: a chain of one statement; use "statement" instead`);
 }
 
+// Lexicon copy stands alone: its vocabulary is checked by lexicon.ts, its form here.
+function checkText(where: string, draft: FieldDraft | CopyDraft) {
+  if (draft.statement || draft.chain?.length || draft.facts?.trim()) errors.push(`${where}: "text" already holds the whole copy; drop "facts", "statement" and "chain"`);
+  for (const issue of styleIssues(draft.text!)) warnings.push(`${where}: text contains ${issue}`);
+}
+
 function checkFit(where: string, size: number, limit: number) {
   const slack = limit - size;
   if (slack < 0) errors.push(`${where}: ${size} characters, ${-slack} over the ${limit} limit`);
-  else if (slack > Math.max(5, Math.round(limit * 0.1))) warnings.push(`${where}: ${slack} characters left; another statement, a longer one or fuller facts would fit closer`);
+  else if (slack > Math.max(5, Math.round(limit * 0.1))) warnings.push(`${where}: ${slack} characters left; another statement, a longer one or fuller copy would fit closer`);
 }
 
 for (const page of plan.pages) {
@@ -89,20 +95,23 @@ for (const page of plan.pages) {
     const size = len(value);
 
     if (seen && seen.fields[field]?.status === "own") errors.push(`${where(field)}: the page already has its own value; leave it as it is`);
-    if (draft.chain?.length) {
+    if (draft.text) {
+      if (SINGLE_STATEMENT.has(field)) errors.push(`${where(field)}: titles keep a verbatim statement; move the lexicon copy to a description`);
+      checkText(where(field), draft);
+    } else if (draft.chain?.length) {
       if (draft.statement) errors.push(`${where(field)}: set either "statement" or "chain", not both`);
       if (SINGLE_STATEMENT.has(field)) errors.push(`${where(field)}: titles keep a single statement; move the chain to a description`);
       checkChain(where(field), draft.chain);
       chainsOnPage.set(chainText(draft.chain), where(field));
     } else if (!draft.statement) errors.push(`${where(field)}: statement missing`);
     else if (!inCorpus(draft.statement)) errors.push(`${where(field)}: statement not found verbatim in the corpus (check with statements.ts find)`);
-    if (!draft.facts?.trim()) errors.push(`${where(field)}: facts missing; the field must open with plain page facts`);
+    if (!draft.text && !draft.facts?.trim()) errors.push(`${where(field)}: facts missing; the field must open with plain page facts`);
     checkFit(where(field), size, limit);
     if (home[field] && norm(home[field]!) === norm(value)) errors.push(`${where(field)}: identical to the home page`);
     const owner = byValue.get(`${field}\n${value}`);
     if (owner) errors.push(`${where(field)}: same value as ${owner}`);
     else byValue.set(`${field}\n${value}`, page.path);
-    for (const issue of styleIssues(draft.facts ?? "")) warnings.push(`${where(field)}: facts contain ${issue}`);
+    if (!draft.text) for (const issue of styleIssues(draft.facts ?? "")) warnings.push(`${where(field)}: facts contain ${issue}`);
     for (const s of statementsOf(draft)) statementPages.set(s, (statementPages.get(s) ?? new Set()).add(page.path));
 
     console.log(`  ${field.padEnd(20)}${String(size).padStart(4)}/${limit}  ${value}`);
@@ -111,17 +120,18 @@ for (const page of plan.pages) {
   for (const [i, copy] of (page.copy ?? []).entries()) {
     const label = where(`copy «${copy.slot || i + 1}»`);
     if (copy.statement) copy.statement = norm(copy.statement);
-    if (copy.chain?.length) {
+    if (copy.text) checkText(label, copy);
+    else if (copy.chain?.length) {
       if (copy.statement) errors.push(`${label}: set either "statement" or "chain", not both`);
       checkChain(label, copy.chain);
       chainsOnPage.set(chainText(copy.chain), label);
-    } else if (!copy.statement) { errors.push(`${label}: statement or chain missing`); continue; }
+    } else if (!copy.statement) { errors.push(`${label}: statement, chain or text missing`); continue; }
     else if (!inCorpus(copy.statement)) errors.push(`${label}: statement not found verbatim in the corpus (check with statements.ts find)`);
     copy.value = composeCopy(copy);
     const size = len(copy.value);
     if (copy.max) checkFit(label, size, copy.max);
-    if (!copy.facts?.trim()) warnings.push(`${label}: no facts; page copy usually opens with what the page is`);
-    for (const issue of styleIssues(copy.facts ?? "")) warnings.push(`${label}: facts contain ${issue}`);
+    if (!copy.text && !copy.facts?.trim()) warnings.push(`${label}: no facts; page copy usually opens with what the page is`);
+    if (!copy.text) for (const issue of styleIssues(copy.facts ?? "")) warnings.push(`${label}: facts contain ${issue}`);
     for (const s of statementsOf(copy)) statementPages.set(s, (statementPages.get(s) ?? new Set()).add(page.path));
     console.log(`  ${`copy ${copy.slot}`.padEnd(20)}${String(size).padStart(4)}/${copy.max ?? "-"}  ${copy.value}`);
   }

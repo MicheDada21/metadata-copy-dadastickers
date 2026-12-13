@@ -109,11 +109,12 @@ export async function loadStatements(): Promise<Statement[] | null> {
 // The first link has no connector; every later link has one: "," alone, a lowercase bridge of 1 to 3 words,
 // or a comma followed by such a bridge (", eppure").
 export type ChainLink = { statement: string; connector?: string };
-export type FieldDraft = { facts: string; statement?: string; chain?: ChainLink[]; suffix?: string; value?: string };
-export type CopyDraft = { slot: string; facts?: string; statement?: string; chain?: ChainLink[]; max?: number; value?: string };
+// "text" holds finished copy written in lexicon mode (lexicon.ts); it replaces facts, statement and chain.
+export type FieldDraft = { text?: string; facts: string; statement?: string; chain?: ChainLink[]; suffix?: string; value?: string };
+export type CopyDraft = { slot: string; text?: string; facts?: string; statement?: string; chain?: ChainLink[]; max?: number; value?: string };
 
 export const CONNECTOR_MAX_WORDS = 3;
-// Titles keep a single statement; chains go in descriptions, image alt text and page copy.
+// Titles keep a single statement; chains and lexicon copy go in descriptions, image alt text and page copy.
 export const SINGLE_STATEMENT: ReadonlySet<Field> = new Set(["title", "og:title", "twitter:title"]);
 
 const normSpace = (s: string) => s.normalize("NFC").trim().replace(/\s+/g, " ");
@@ -155,6 +156,7 @@ export function capitalizeFirst(text: string): string {
 
 // Visible page copy reads as prose: the facts close their sentence and the statement opens the next one.
 export function composeCopy(draft: CopyDraft): string {
+  if (draft.text) return normSpace(draft.text);
   const facts = (draft.facts ?? "").trim();
   const hook = hookOf(draft);
   if (!facts) return hook;
@@ -162,6 +164,7 @@ export function composeCopy(draft: CopyDraft): string {
 }
 
 export function compose(field: Field, draft: FieldDraft, separator = SEPARATOR): string {
+  if (draft.text) return normSpace(draft.text) + (draft.suffix ?? "");
   const facts = draft.facts.trim();
   const statement = hookOf(draft);
   const body = !facts ? statement : !statement ? facts

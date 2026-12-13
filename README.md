@@ -1,6 +1,6 @@
 # metadata-copy-dadastickers
 
-Dà a ogni sottopagina titolo, descrizione e anteprima di condivisione propri, unendo i fatti della pagina a un enunciato Dadastickers citato alla lettera. Parte solo quando la chiami per nome.
+Dà a ogni sottopagina titolo, descrizione e anteprima di condivisione propri, unendo i fatti della pagina a un enunciato Dadastickers citato alla lettera. Con la collezione in locale scrive anche testi nuovi con il lessico degli enunciati più vicini al tema. Parte solo quando la chiami per nome.
 
 Fa parte della [Prompt Library di CH Labs](https://www.cryptohelvetia.com/ch-labs/prompt-library), dove la pagina di riferimento è [Metadata copy Dadastickers](https://www.cryptohelvetia.com/ch-labs/prompt-library/skills/metadata-copy-dadastickers). Il repo contiene una copia della skill, rigenerata a ogni aggiornamento della libreria.
 

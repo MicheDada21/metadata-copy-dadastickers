@@ -1,12 +1,20 @@
 ---
 name: metadata-copy-dadastickers
-description: "Gives each subpage its own title, description and share preview, pairing page facts with verbatim Dadastickers statements, chained Catena Dada21 style where the full corpus is local. Use when subpages copy the home metadata or lack it, or a page needs Dadastickers copy."
+description: "Writes subpage metadata and page copy with the Dadastickers collection: verbatim statements, Catena Dada21 chains or new prose fed by its words. Use when pages lack their own metadata or need Dadastickers copy."
 disable-model-invocation: true
 ---
 
 # Metadata copy Dadastickers
 
-This skill gives subpages metadata of their own. Each field opens with plain **facts** about the page, which Google and AI answer engines can quote, and closes with one **statement** from the Dadastickers collection. The statement is the hook that makes a shared link worth opening. Where the full corpus is local, longer fields and on-page copy can close with a **chain** of statements joined Catena Dada21 style (rule 8).
+This skill writes metadata and page copy from the Dadastickers collection, in one of three modes.
+
+| Mode | What it writes | Where | Follow |
+|---|---|---|---|
+| **Statement** (default) | plain **facts** about the page, which Google and AI answer engines can quote, plus one verbatim **statement** as the hook | every metadata field, page copy | the workflow below |
+| **Chain** | the same facts, closed by several verbatim statements joined Catena Dada21 style | descriptions, alt text, page copy | the workflow below and rule 8 |
+| **Lexicon** | new sentences that take their words from the statements closest in meaning to the request | page copy, descriptions, alt text; never titles | [references/lexicon.md](references/lexicon.md) |
+
+Use lexicon mode when the user asks for copy that draws on the collection's vocabulary instead of quoting it.
 
 ## Setup
 
@@ -16,7 +24,7 @@ This skill gives subpages metadata of their own. Each field opens with plain **f
 D=~/.claude/skills/metadata-copy-dadastickers && mkdir -p $D && curl -fsSL https://www.cryptohelvetia.com/ch-labs/prompt-library/skills/metadata-copy-dadastickers/bundle.tar.gz | tar -xz -C $D
 ```
 
-The collection is not distributed. Where `data/enunciati.csv` exists (the owner's machine) every script runs locally with no limits. Everywhere else the scripts call the CH Labs service, anonymously and with no signup: each search returns at most 3 candidates, a visitor can see 101 distinct statements in all, and after that searches draw only from those already seen, which stay reusable. Say this to the user when a search returns fewer candidates than expected. Chains (rule 8) run only with the local corpus; through the service each field takes one statement and the scripts refuse chains. The install token lives in `~/.config/dadastickers/token`. Setup is done when `bun $S/statements.ts stats` prints the statement count.
+The collection is not distributed. Where `data/enunciati.csv` exists (the owner's machine) every script runs locally with no limits. Everywhere else the scripts call the CH Labs service, anonymously and with no signup: each search returns at most 3 candidates, a visitor can see 101 distinct statements in all, and after that searches draw only from those already seen, which stay reusable. Say this to the user when a search returns fewer candidates than expected. Chain and lexicon modes run only with the local corpus; through the service each field takes one statement and the scripts refuse the rest. The install token lives in `~/.config/dadastickers/token`. Setup is done when `bun $S/statements.ts stats` prints the statement count.
 
 ## Workflow
 
@@ -47,6 +55,8 @@ The collection is not distributed. Where `data/enunciati.csv` exists (the owner'
 8. **Verify.** Rebuild, rerun `detect.ts` on the local build and confirm that every planned field shows `ok`, fits its cap and differs from the home's. Then run the project's checks and deliver under its `AGENTS.md`.
 
 ## Copy rules
+
+These rules govern statement and chain modes. Lexicon mode has its own in its reference.
 
 The statements are cut-outs ("ritagli") from the Manifesto Dada21: lowercase, 1 to 14 words, with no closing full stop, so each reads as an open fragment that attaches to almost any context. `references/rulebook.md` summarizes the collection's rules; read it when a statement's form or series needs explaining.
 
@@ -163,6 +173,6 @@ Text people read on the page never uses ` · `. The page's sentence closes with 
 }
 ```
 
-A field or `copy` slot takes either `statement` or `chain`, never both; in a chain only the links after the first carry a `connector`. `copy` lists the on-page slots the task asks for, and `--write` stores each composed text as `value` there too.
+A field or `copy` slot takes one of `statement`, `chain` or `text` (the finished copy of lexicon mode, which carries its own facts); in a chain only the links after the first carry a `connector`. `copy` lists the on-page slots the task asks for, and `--write` stores each composed text as `value` there too.
 
 `bun $S/statements.ts find "<text>"` checks that a statement exists verbatim (through the service it answers only exact match or no match, with no nearest statements), and `bun $S/statements.ts stats` gives an overview of the corpus.
