@@ -1,7 +1,13 @@
 // Lexicon mode: new copy whose words come from the statements closest in meaning to the request.
-//   bun lexicon.ts pool --query "<image or theme>" [--query "<another>"] --out <pool.json> [--size 60]
+//   bun lexicon.ts pool --query "<image or theme>" [--query "<another>"] --out <pool.json> --copy-words <length of the copy> [--size <statements>]
 //   bun lexicon.ts check --pool <pool.json> --text "<copy>"
 import { arg, loadStatements, pad, tokenize } from "./lib";
+
+// At least this share of the copy's content words must come from the pool.
+export const MIN_SHARE = 0.7;
+
+// The pool grows with the copy: one statement per word to write, never too thin to choose from nor too long to read.
+export const poolSize = (copyWords: number) => Math.min(300, Math.max(40, Math.round(copyWords)));
 
 export type Word = { word: string; count: number; statements: number[] };
 export type Pool = { queries: string[]; statements: { text: string; query: number; similarity: number }[]; words: Word[] };
@@ -88,8 +94,10 @@ async function pool() {
   // The model ranks a lone word almost at random; a phrase gives it enough meaning to work with.
   const short = queries.filter((q) => tokenize(q).length < 4);
   if (short.length) throw new Error(`Write each query as a phrase of at least 4 words: ${short.map((q) => `«${q}»`).join(", ")}`);
-  const size = Number(arg("--size") ?? 60);
-  if (!Number.isInteger(size) || size < 1 || size > 200) throw new Error("--size must be an integer from 1 to 200.");
+  const copyWords = Number(arg("--copy-words"));
+  if (!arg("--size") && !(copyWords > 0)) throw new Error("Pass --copy-words <length of the copy in words>, or --size <statements>.");
+  const size = arg("--size") ? Number(arg("--size")) : poolSize(copyWords);
+  if (!Number.isInteger(size) || size < 1 || size > 500) throw new Error("--size must be an integer from 1 to 500.");
   const { similarities } = await import("./embed");
   const statements = mergeRankings(await similarities(rows, queries), size).map(({ row, ...hit }) => ({ text: rows[row].text, ...hit }));
   const result: Pool = { queries, statements, words: lexiconOf(statements.map((s) => s.text)) };
@@ -112,7 +120,9 @@ async function check() {
   console.log(`from the pool: ${r.fromPool.map((w) => (w.word === w.source ? w.word : `${w.word} (${w.source})`)).join(", ") || "-"}`);
   console.log(`outside: ${r.outside.join(", ") || "-"}`);
   for (const b of r.borrowed) console.log(`ERROR borrowed syntax: «${b}»`);
-  if (r.borrowed.length) process.exitCode = 1;
+  const short = r.share < MIN_SHARE;
+  if (short) console.log(`ERROR only ${Math.round(r.share * 100)}% from the pool, the minimum is ${MIN_SHARE * 100}%: replace at least ${Math.ceil(MIN_SHARE * r.total) - r.fromPool.length} outside words`);
+  if (r.borrowed.length || short) process.exitCode = 1;
 }
 
 if (import.meta.main) {
