@@ -1,6 +1,6 @@
 {
   "name": "metadata-copy-dadastickers",
-  "description": "Writes subpage metadata and page copy with the Dadastickers collection: verbatim statements, Catena Dada21 chains or new prose fed by its words. Use when pages lack their own metadata or need Dadastickers copy.",
+  "description": "Writes page copy and metadata with Dadastickers and Dadaville terminology. Use when you want Enunciati Dadastickers, Catena Dada21, a Lessico Dadaville rewrite or terms from Glossario Dadaville.",
   "author": {
     "name": "Tiziano Boccaccini"
   },
