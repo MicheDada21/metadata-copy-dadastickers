@@ -39,9 +39,9 @@ With a local CSV and `OPENROUTER_API_KEY`, propose [Jev discovery](jev.md) for c
 
 ## 3. Compose and verify
 
-Check each selection with `bun $S/statements.ts find "<text>"`. Keep the exact returned spelling, lowercase and ending in the draft, without quotation marks. For Enunciati, use exactly one selection.
+Check each selection with `bun $S/statements.ts find "<text>"`. Keep the exact returned spelling, lowercase and ending in the draft, without quotation marks. Use one Enunciato per independent option. When [Lessico](lexicon.md) weaves quotes into prose, verify each quote individually and keep the assembled passage as `text`.
 
-For **[Catena Dada21](https://dada21.com/esperimenti/catena-dada21)** join at least two distinct statements. Add `--chain "<chain so far>" --connector "<next connector>"` to each subsequent pick. Continue while a relevant link fits. Use a comma, one to three lowercase words, or both (`, eppure`). Let the statements carry the meaning. Use each connector word once across the page’s chains, counting mirrored social fields once.
+For **[Catena Dada21](https://dada21.com/esperimenti/catena-dada21)** join at least two distinct statements. Add `--chain "<chain so far>" --connector "<next connector>"` to each subsequent pick. Respect the requested count and leave room for the original prose. Use a comma, one to three lowercase words, or both (`, eppure`). Let the statements carry the meaning. Use each connector word once across the page’s chains, counting mirrored social fields once.
 
 - **Metadata** → return to [metadata validation](metadata.md#3-validate) after all fields are ready.
-- **Visible copy** → finish the facts with punctuation and capitalize only the hook’s first letter in the same paragraph. Preserve its original ending, including an open ending. A voice-only hook stays lowercase. For a standalone draft use the [plan format](metadata.md#3-validate) in scratch space with `fields: {}` and a `copy` array. Run `bun $S/check.ts <plan.json> --write` without detection. Deliver the checked `value` when errors reach zero.
+- **Visible copy with a separate hook** → finish the facts with punctuation and capitalize only the hook’s first letter in the same paragraph. Preserve its original ending, including an open ending. A voice-only hook stays lowercase. For a standalone draft use the [plan format](metadata.md#3-validate) in scratch space with `fields: {}` and a `copy` array. Run `bun $S/check.ts <plan.json> --write` without detection. Deliver the checked `value` when errors reach zero.

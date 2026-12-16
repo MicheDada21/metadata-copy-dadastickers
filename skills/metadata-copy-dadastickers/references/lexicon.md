@@ -2,7 +2,7 @@
 
 ## 1. Gather words
 
-Read the supplied text or page. Preserve facts, names and approximate length unless asked otherwise. Identify the tone. Write at least three Italian queries of four or more words each. Cover the literal subject and related images, gestures or objects.
+Keep the source facts and approximate length unless asked otherwise. Write at least three Italian queries of four or more words each. Cover the literal subject and related images, gestures or objects.
 
 ```bash
 bun $S/lexicon.ts pool --query "una scuola per principianti" --query "il vento gonfia le vele" --query "la paura di perdere il controllo" --copy-words 60 --out <scratchpad>/pool.json
@@ -18,12 +18,14 @@ Choose vivid nouns, verbs and adjectives from relevant statements first, at leas
 
 ## 3. Check and deliver
 
+Apply any [Glossario](glossario.md) corrections before checking. Check only the prose you wrote. Verify intact quotes and chains [separately](statements.md).
+
 ```bash
-bun $S/lexicon.ts check --pool <scratchpad>/pool.json --text "<copy>"
+bun $S/lexicon.ts check --pool <scratchpad>/pool.json --text "<original prose>"
 ```
 
 Require at least 70% of distinct content words from the pool and zero runs of four or more consecutive words copied from a pool statement. Inspect approximate matches for false positives. For other languages translate the selected words and check both conditions manually in the target language.
 
 Rephrase copied runs. If coverage falls short, try a better pool word or expand the search on missing themes. Allow up to three drafts. If still blocked, report the shortfall and preserve the facts.
 
-Deliver the checked copy, share and matched words. For a [metadata plan](metadata.md#3-validate), store the whole result as `text` and continue with validation once all fields are ready.
+Deliver the assembled copy, share and matched words. For [metadata](metadata.md#3-validate), store prose alone as `text` or the opening before a hook as `facts`.

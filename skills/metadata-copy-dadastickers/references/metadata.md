@@ -8,20 +8,20 @@ Use each subpage’s `eligible` list. It includes fields marked `H` (same as hom
 
 ## 2. Compose
 
-Use the page language, H1 and intro from the report and facts from the route source. For each eligible field follow its mode from the mode table in [SKILL.md](../SKILL.md). [Lessico](lexicon.md) and [Glossario](glossario.md) each produce a complete field as `text`. For [Enunciati and Catena](statements.md), record any section characters and use this order. Facts stand alone as a quotable answer and end without punctuation.
+Use the page language, H1 and intro from the report and facts from the route source. Follow [the routing rules](../SKILL.md) per field. For [Enunciati and Catena](statements.md), record section characters and use this order. Facts stand alone as a quotable answer and end without punctuation.
 
 | Field | Order | Selection |
 |---|---|---|
 | `title` | page name · statement + template suffix | 1 to 4 words (`--words 1-4`), include the suffix in the budget |
 | `description` | facts · hook | Identify the page first |
 | `og:title` | statement · page name | Prefer a different statement from the title |
-| `og:description` | facts · hook | Longest relevant statement |
+| `og:description` | facts · hook | Prefer one strong line. Use 2–3 linked statements when they read better and fit the site and cap. |
 | `twitter:title`, `twitter:description` | as for Open Graph | Reuse the pair unless X warrants different wording |
 | `og:image:alt`, `twitter:image:alt` | image description · hook | Describe what the image shows |
 
 ## 3. Validate
 
-Write `<project>/docs/metadata-copy-dadastickers.json`. Include all eligible fields and only requested visible copy slots. Each draft uses exactly one of `statement`, `chain` or `text`. Only the first two take `facts`.
+Write `<project>/docs/metadata-copy-dadastickers.json`. Include all eligible fields and only requested visible copy slots. Use `text` for prose alone. With a hook, put the checked opening in `facts` and save only the selected `statement` or `chain`.
 
 ```json
 {
@@ -32,7 +32,7 @@ Write `<project>/docs/metadata-copy-dadastickers.json`. Include all eligible fie
     "fields": {
       "title": { "facts": "Primo articolo", "statement": "<verbatim>", "suffix": " | Esempio" },
       "description": { "text": "<checked Lessico or Glossario prose>" },
-      "og:description": { "facts": "<facts>", "chain": [
+      "og:description": { "facts": "<checked opening>", "chain": [
         { "statement": "<first>" },
         { "connector": ", eppure", "statement": "<second>" }
       ] }

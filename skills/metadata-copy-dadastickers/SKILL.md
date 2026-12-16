@@ -4,30 +4,33 @@ description: "Writes page copy and metadata with Dadastickers and Dadaville term
 disable-model-invocation: true
 ---
 
-## Choose a mode per output
+## Choose by intent, regardless of length
 
-Read the instruction separately from the supplied text. Metadata titles (`title`, `og:title`, `twitter:title`) always use Enunciati. Otherwise an explicit mode wins. Accept either name, case-insensitively, and keep the English aliases for older prompts.
+Metadata titles always use Enunciati. Honor other explicit mode choices. For each unspecified output, use only the first matching row, including for its introduction.
 
-| Short name | Full name | Alias | Use for |
-|---|---|---|---|
-| Enunciati | Enunciati Dadastickers | Statement | Add one verbatim statement to the facts |
-| Catena | Catena Dada21 | Chain | Connect several intact statements |
-| Lessico | Lessico Dadaville | Lexicon | Rewrite or compose original prose with words from the statements |
-| Glossario | Glossario Dadaville | | Use the official terms and meanings of the Dadaville ecosystem |
+| Brief | Methods |
+|---|---|
+| [Metadata](references/metadata.md) | **Enunciati** by default. For social descriptions also consider a short **Catena**. Choose by site and space. Add **Lessico** for an original opening. |
+| Correct terminology only | **Glossario** |
+| Original prose with quotes woven into the text or ending | **Lessico + Enunciati**. Write freely around each quote. |
+| Join fragments into one continuous quotation with short connectors only | **Catena** |
+| Add a quote, offer separate quotes or give a one-liner more punch | **Enunciati**, one per option |
+| Write playful copy with an ironic finish | **Lessico** for the message + short **Catena** for the punchline |
+| Recast prose in a particular voice | **Lessico** |
+| Standalone explanation or factual rewrite | **Lessico + Glossario**. Check terminology even if no term fits. |
+| Other original prose | **Lessico** |
 
-“Riscrivi usando skill dadastickers” selects **Lessico**. “Riscrivi con il lessico del glossario Dadaville” selects **Glossario**. For unspecified metadata use **Enunciati**.
+## Methods and aliases
 
-## Run
+- [Lessico Dadaville](references/lexicon.md) (Lexicon)
+- [Glossario Dadaville](references/glossario.md) uses the live glossary. Automatic only for standalone factual prose and terminology checks.
+- [Enunciati Dadastickers and Catena Dada21](references/statements.md) (Statement and Chain)
 
-For site metadata start with [metadata](references/metadata.md). For a draft in chat go straight to the chosen method and stop after delivery. Site edits require approval.
-
-- **Glossario** → [read the live glossary](references/glossario.md) on every invocation. Works without the private collection.
-- **Lessico** → follow [Lessico Dadaville](references/lexicon.md) from `lexicon.ts pool` through `lexicon.ts check`. Deliver original prose without appended quotations.
-- **Enunciati or Catena** → follow [verbatim copy](references/statements.md) for selection, composition and checks.
+Deliver chat drafts directly. Site edits require approval.
 
 ## Script setup
 
-Use Bun and set `S` to the absolute path of this skill’s `scripts/` folder. If you received only this file, install the bundle to get the references and scripts.
+Use Bun. Set `S` to this skill’s `scripts/` path. For a lone SKILL.md install the bundle first.
 
 ```bash
 D=~/.claude/skills/metadata-copy-dadastickers
@@ -35,4 +38,4 @@ mkdir -p "$D" && curl -fsSL https://www.cryptohelvetia.com/ch-labs/prompt-librar
 S="$D/scripts"
 ```
 
-Lessico and Catena require local `data/enunciati.csv`. If missing, explain the limit and offer Enunciati. Wait for consent before switching modes. The private CSV stays outside distributed bundles.
+Lessico and Catena require local `data/enunciati.csv`. If absent, explain why and ask before switching to Enunciati.

@@ -10,8 +10,6 @@ If the response is empty, incomplete or unrelated, read [the human edition](http
 
 Map concepts in the source to entries by meaning. Use the glossary’s distinctive words and expressions wherever they fit naturally, preserving official spelling, capitalization and scope. Keep the language, facts and approximate length of the original unless asked otherwise.
 
-For example, a participant’s answer to how they would spend a billion in a year can be a *Visione Miliarda*. An ambitious business plan alone does not qualify. Check examples against the current edition.
-
 Read the result twice. First check that every suitable concept uses the project’s vocabulary. Then verify that each term still means what its definition says and introduces no new affiliation, role or claim. Zero matches is valid. Keep ordinary wording where no entry fits. There is no percentage target or quotation requirement.
 
-Deliver clean copy. If asked to combine Glossario with another method, apply terminology to editable prose only, preserve verbatim statements and run the other method’s checks on the final draft. For a standalone Glossario field in a [metadata plan](metadata.md#3-validate), store the complete copy as `text`.
+Edit only original prose. Keep quotations intact. For a standalone [metadata field](metadata.md#3-validate), store the result as `text`.
